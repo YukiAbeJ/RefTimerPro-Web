@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REF TIMER PRO - Icon Generator</title>
+    <style>
+        body {
+            font-family: -apple-system, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            gap: 30px;
+        }
+        h1 { font-size: 24px; }
+        .icon-row {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        canvas {
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+        }
+        button {
+            padding: 12px 24px;
+            background: #00ff88;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:hover { opacity: 0.9; }
+        .label { font-size: 14px; color: rgba(255,255,255,0.6); }
+        .instructions {
+            max-width: 600px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .instructions h2 { font-size: 18px; margin-bottom: 10px; }
+        .instructions ol { padding-left: 20px; }
+    </style>
+</head>
+<body>
+    <h1>REF TIMER PRO - Icon Generator</h1>
+
+    <div class="icon-row">
+        <div class="icon-item">
+            <canvas id="icon512" width="512" height="512"></canvas>
+            <span class="label">512x512 (manifest)</span>
+            <button onclick="download('icon512', 'icon-512.png')">Download</button>
+        </div>
+        <div class="icon-item">
+            <canvas id="icon192" width="192" height="192"></canvas>
+            <span class="label">192x192 (manifest)</span>
+            <button onclick="download('icon192', 'icon-192.png')">Download</button>
+        </div>
+        <div class="icon-item">
+            <canvas id="icon180" width="180" height="180"></canvas>
+            <span class="label">180x180 (apple-touch-icon)</span>
+            <button onclick="download('icon180', 'apple-touch-icon.png')">Download</button>
+        </div>
+    </div>
+
+    <button onclick="downloadAll()" style="font-size: 16px; padding: 16px 40px;">Download All Icons</button>
+
+    <div class="instructions">
+        <h2>Setup Instructions</h2>
+        <ol>
+            <li>Click "Download All Icons" to save all 3 icon files.</li>
+            <li>Place <code>icon-192.png</code>, <code>icon-512.png</code>, and <code>apple-touch-icon.png</code> in the <code>RefTimerPro-Web/</code> directory.</li>
+            <li>Restart the server: <code>python -m http.server 8080</code></li>
+            <li>On iPhone Safari, open <code>http://&lt;your-pc-ip&gt;:8080</code></li>
+            <li>Tap the share button (bottom center) and select "Add to Home Screen".</li>
+            <li>The app icon will now show the REF TIMER PRO stopwatch icon.</li>
+        </ol>
+    </div>
+
+    <script>
+        function drawIcon(canvas) {
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const s = size / 512; // scale factor
+
+            // Background
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, size * 0.18);
+            ctx.fill();
+
+            // Subtle gradient overlay
+            const bgGrad = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size * 0.5);
+            bgGrad.addColorStop(0, 'rgba(0, 255, 136, 0.08)');
+            bgGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = bgGrad;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, size * 0.18);
+            ctx.fill();
+
+            const cx = size / 2;
+            const cy = size / 2 + 15 * s;
+            const r = 165 * s;
+
+            // Clock face outer ring
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + 12 * s, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+            ctx.lineWidth = 3 * s;
+            ctx.stroke();
+
+            // Clock face
+            const faceGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+            faceGrad.addColorStop(0, '#1a1a1a');
+            faceGrad.addColorStop(1, '#0a0a0a');
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = faceGrad;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+            ctx.lineWidth = 2.5 * s;
+            ctx.stroke();
+
+            // Progress ring (green arc ~75%)
+            ctx.beginPath();
+            ctx.arc(cx, cy, r - 15 * s, -Math.PI / 2, -Math.PI / 2 + Math.PI * 1.5);
+            ctx.strokeStyle = '#00ff88';
+            ctx.lineWidth = 8 * s;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Progress ring glow
+            ctx.shadowColor = '#00ff88';
+            ctx.shadowBlur = 15 * s;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r - 15 * s, -Math.PI / 2, -Math.PI / 2 + Math.PI * 1.5);
+            ctx.strokeStyle = 'rgba(0, 255, 136, 0.4)';
+            ctx.lineWidth = 8 * s;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Minute markers
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                const isMain = i % 3 === 0;
+                const innerR = r - (isMain ? 40 * s : 30 * s);
+                const outerR = r - 20 * s;
+
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(angle) * innerR, cy + Math.sin(angle) * innerR);
+                ctx.lineTo(cx + Math.cos(angle) * outerR, cy + Math.sin(angle) * outerR);
+                ctx.strokeStyle = isMain ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.3)';
+                ctx.lineWidth = isMain ? 4 * s : 2 * s;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            }
+
+            // Minute numbers (0, 15, 30, 45)
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.font = `bold ${22 * s}px -apple-system, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const numR = r - 55 * s;
+            const nums = [0, 15, 30, 45];
+            nums.forEach((n, i) => {
+                const angle = (i / 4) * Math.PI * 2 - Math.PI / 2;
+                ctx.fillText(String(n), cx + Math.cos(angle) * numR, cy + Math.sin(angle) * numR);
+            });
+
+            // Minute hand (pointing at ~34 min position)
+            const minuteAngle = (34 / 45) * Math.PI * 2 - Math.PI / 2;
+            const handLen = r - 65 * s;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(minuteAngle) * handLen, cy + Math.sin(minuteAngle) * handLen);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 6 * s;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = 'rgba(255,255,255,0.5)';
+            ctx.shadowBlur = 10 * s;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Second hand (pointing at ~45s position)
+            const secondAngle = (45 / 60) * Math.PI * 2 - Math.PI / 2;
+            const secondLen = r - 50 * s;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(secondAngle) * secondLen, cy + Math.sin(secondAngle) * secondLen);
+            ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+            ctx.lineWidth = 2.5 * s;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Center dot
+            ctx.beginPath();
+            ctx.arc(cx, cy, 10 * s, 0, Math.PI * 2);
+            ctx.fillStyle = '#00ff88';
+            ctx.shadowColor = '#00ff88';
+            ctx.shadowBlur = 12 * s;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4 * s, 0, Math.PI * 2);
+            ctx.fillStyle = '#000';
+            ctx.fill();
+
+            // "REF TIMER" text at top
+            ctx.fillStyle = '#00ff88';
+            ctx.font = `900 ${28 * s}px -apple-system, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('REF TIMER', cx, 55 * s);
+
+            // "PRO" subtitle
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            ctx.font = `700 ${16 * s}px -apple-system, sans-serif`;
+            ctx.letterSpacing = `${3 * s}px`;
+            ctx.fillText('PRO', cx, 80 * s);
+        }
+
+        function download(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function downloadAll() {
+            download('icon512', 'icon-512.png');
+            setTimeout(() => download('icon192', 'icon-192.png'), 300);
+            setTimeout(() => download('icon180', 'apple-touch-icon.png'), 600);
+        }
+
+        // Draw all icons on load
+        window.addEventListener('DOMContentLoaded', () => {
+            drawIcon(document.getElementById('icon512'));
+            drawIcon(document.getElementById('icon192'));
+            drawIcon(document.getElementById('icon180'));
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-title" content="RefTimer">
+    <title>REF TIMER PRO</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <!-- iOS Splash Screens -->
+    <link rel="apple-touch-startup-image" href="icon-512.png">
+</head>
+<body>
+    <!-- Pre-Match Screen -->
+    <div id="preMatch" class="screen active">
+        <div class="pre-match-content">
+            <div class="app-logo">
+                <div class="stopwatch-icon">⏱️</div>
+                <h1>REF TIMER PRO</h1>
+                <p class="subtitle">Professional Match Timer</p>
+            </div>
+
+            <div class="match-preview">
+                <div class="teams">
+                    <div class="team home-team">
+                        <div class="team-color" id="homeColorPreview"></div>
+                        <span id="homeNamePreview">HOME</span>
+                    </div>
+                    <span class="vs">VS</span>
+                    <div class="team away-team">
+                        <div class="team-color" id="awayColorPreview"></div>
+                        <span id="awayNamePreview">AWAY</span>
+                    </div>
+                </div>
+                <div class="match-info">
+                    <span id="matchDurationInfo">45' × 2</span>
+                </div>
+            </div>
+
+            <div class="pre-match-buttons">
+                <button id="startMatchBtn" class="btn btn-primary btn-large">
+                    <span class="btn-icon">▶</span>
+                    START MATCH
+                </button>
+                <button id="settingsBtn" class="btn btn-secondary">
+                    <span class="btn-icon">⚙️</span>
+                    Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Match Screen -->
+    <div id="activeMatch" class="screen">
+        <div class="match-header">
+            <div class="period-name" id="periodName">FIRST HALF</div>
+            <div class="score-display">
+                <div class="team-score home" id="homeScoreDisplay">
+                    <div class="team-abbr" id="homeAbbr">HOM</div>
+                    <div class="score" id="homeScore">0</div>
+                </div>
+                <div class="score-separator">:</div>
+                <div class="team-score away" id="awayScoreDisplay">
+                    <div class="team-abbr" id="awayAbbr">AWA</div>
+                    <div class="score" id="awayScore">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="timer-container">
+            <svg class="analog-clock" width="280" height="280" viewBox="0 0 280 280">
+                <defs>
+                    <!-- Gradients for depth -->
+                    <radialGradient id="clockFaceGradient" cx="50%" cy="50%">
+                        <stop offset="0%" style="stop-color:rgba(20,20,20,1);stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:rgba(0,0,0,1);stop-opacity:1" />
+                    </radialGradient>
+                    <linearGradient id="ringGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:rgba(255,255,255,0.2);stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:rgba(255,255,255,0.05);stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+
+                <!-- Clock face background -->
+                <circle cx="140" cy="140" r="130" fill="url(#clockFaceGradient)"/>
+
+                <!-- Outer bezel -->
+                <circle cx="140" cy="140" r="135" fill="none" stroke="url(#ringGradient)" stroke-width="3"/>
+                <circle cx="140" cy="140" r="132" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+
+                <!-- Progress ring track -->
+                <circle class="progress-ring-bg" cx="140" cy="140" r="115" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="8"/>
+
+                <!-- Progress ring bar -->
+                <circle class="progress-ring-bar" id="progressCircle" cx="140" cy="140" r="115" fill="none" stroke-width="8" stroke-linecap="round"/>
+
+                <!-- Hour markers -->
+                <g class="clock-markers">
+                    <!-- 0 (12 o'clock) - Prominent -->
+                    <rect x="137" y="20" width="6" height="20" rx="3" fill="rgba(255,255,255,0.9)"/>
+                    <text x="140" y="55" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="16" font-weight="800" font-family="SF Pro Display, -apple-system">0</text>
+
+                    <!-- 15 (3 o'clock) -->
+                    <rect x="240" y="137" width="20" height="6" rx="3" fill="rgba(255,255,255,0.7)"/>
+                    <text x="220" y="145" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="14" font-weight="700">15</text>
+
+                    <!-- 30 (6 o'clock) -->
+                    <rect x="137" y="240" width="6" height="20" rx="3" fill="rgba(255,255,255,0.7)"/>
+                    <text x="140" y="230" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="14" font-weight="700">30</text>
+
+                    <!-- 45 (9 o'clock) -->
+                    <rect x="20" y="137" width="20" height="6" rx="3" fill="rgba(255,255,255,0.7)"/>
+                    <text x="60" y="145" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="14" font-weight="700">45</text>
+
+                    <!-- 5-minute markers -->
+                    <circle cx="140" cy="30" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="177" cy="38" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="208" cy="58" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="228" cy="88" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="242" cy="123" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="250" cy="140" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="242" cy="157" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="228" cy="192" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="208" cy="222" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="177" cy="242" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="140" cy="250" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="103" cy="242" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="72" cy="222" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="52" cy="192" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="38" cy="157" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="30" cy="140" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="38" cy="123" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="52" cy="88" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="72" cy="58" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                    <circle cx="103" cy="38" r="2.5" fill="rgba(255,255,255,0.4)"/>
+                </g>
+
+                <!-- Clock hands -->
+                <g class="clock-hands">
+                    <!-- Minute hand shadow -->
+                    <line x1="140" y1="140" x2="140" y2="50" stroke="rgba(0,0,0,0.5)" stroke-width="7" stroke-linecap="round" transform="translate(2, 2)"/>
+                    <!-- Minute hand -->
+                    <line id="minuteHand" x1="140" y1="140" x2="140" y2="50" stroke-width="6" stroke-linecap="round" class="minute-hand"/>
+
+                    <!-- Second hand -->
+                    <line id="secondHand" x1="140" y1="140" x2="140" y2="45" stroke-width="2.5" stroke-linecap="round" class="second-hand"/>
+
+                    <!-- Center assembly -->
+                    <circle cx="140" cy="140" r="8" class="center-dot"/>
+                    <circle cx="140" cy="140" r="4" fill="rgba(0,0,0,0.8)"/>
+                    <circle cx="140" cy="140" r="2" fill="rgba(255,255,255,0.9)"/>
+                </g>
+            </svg>
+
+            <div class="timer-content">
+                <div class="time-display-pro" id="timeDisplay">00:00</div>
+                <div class="additional-time" id="additionalTime" style="display: none;">
+                    +00:00
+                </div>
+                <div class="stoppage-time-display" id="stoppageTimeDisplay">
+                    <span class="stoppage-value" id="stoppageTimeValue">0:00</span>
+                </div>
+                <div class="at-prompt" id="atPrompt">TAP FOR +TIME</div>
+            </div>
+        </div>
+
+        <!-- Stoppage Time Control Button -->
+        <div class="stoppage-control" id="stoppageControl" style="display: none;">
+            <button id="stoppageButton" class="stoppage-button">
+                <span class="stoppage-btn-icon">⏱️</span>
+                <span class="stoppage-btn-text" id="stoppageBtnText">TRACK STOPPAGE</span>
+            </button>
+        </div>
+
+        <div class="match-controls">
+            <button id="stopATBtn" class="btn btn-icon" style="display: none;">
+                <span>⏹️</span>
+            </button>
+            <button id="playPauseBtn" class="btn btn-primary btn-round">
+                <span id="playPauseIcon">▶</span>
+            </button>
+            <button id="nextPeriodBtn" class="btn btn-icon">
+                <span>⏭️</span>
+            </button>
+        </div>
+
+        <!-- Break Notification Banner -->
+        <div id="breakNotification" class="break-notification" style="display: none;">
+            <div class="break-notification-text" id="breakNotificationText">💧 DRINKING BREAK</div>
+            <button id="startBreakBtn" class="btn btn-break-start">START BREAK</button>
+        </div>
+
+        <!-- Drinking Break Overlay -->
+        <div id="drinkingBreakOverlay" class="drinking-break-overlay" style="display: none;">
+            <div class="drinking-break-content">
+                <div class="drinking-break-icon">💧</div>
+                <div class="drinking-break-title">DRINKING BREAK</div>
+                <div class="drinking-break-timer" id="drinkingBreakTimer">01:00</div>
+                <div class="drinking-break-progress">
+                    <div class="drinking-break-progress-bar" id="drinkingBreakProgressBar"></div>
+                </div>
+            </div>
+        </div>
+
+        <button id="settingsInMatchBtn" class="settings-overlay-btn">⚙️</button>
+    </div>
+
+    <!-- Break Screen -->
+    <div id="breakScreen" class="screen">
+        <div class="break-content">
+            <div class="break-icon" id="breakIcon">☕</div>
+            <div class="break-title" id="breakTitle">HALF TIME</div>
+
+            <div class="break-timer">
+                <div class="time-display" id="breakTimeDisplay">00:00</div>
+                <div class="remaining-info" id="breakRemainingInfo">Remaining: 15:00</div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar">
+                    <div class="progress-bar-fill" id="breakProgressBar"></div>
+                </div>
+            </div>
+
+            <div class="break-score">
+                <div class="team-score-break home">
+                    <div class="team-name" id="breakHomeName">HOME</div>
+                    <div class="score" id="breakHomeScore">0</div>
+                </div>
+                <div class="score-separator">:</div>
+                <div class="team-score-break away">
+                    <div class="team-name" id="breakAwayName">AWAY</div>
+                    <div class="score" id="breakAwayScore">0</div>
+                </div>
+            </div>
+
+            <div class="break-controls">
+                <button id="breakPlayPauseBtn" class="btn btn-primary btn-round">
+                    <span id="breakPlayPauseIcon">▶</span>
+                </button>
+                <button id="breakNextPeriodBtn" class="btn btn-icon">
+                    <span>⏭️</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full Time Screen -->
+    <div id="fullTimeScreen" class="screen">
+        <div class="fulltime-content">
+            <div class="fulltime-icon">🏁</div>
+            <div class="fulltime-title">FULL TIME</div>
+
+            <div class="final-score">
+                <div class="team-final home">
+                    <div class="team-color-final" id="homeColorFinal"></div>
+                    <div class="team-name-final" id="homeNameFinal">HOME</div>
+                    <div class="score-final" id="homeScoreFinal">0</div>
+                </div>
+                <div class="score-separator">:</div>
+                <div class="team-final away">
+                    <div class="team-color-final" id="awayColorFinal"></div>
+                    <div class="team-name-final" id="awayNameFinal">AWAY</div>
+                    <div class="score-final" id="awayScoreFinal">0</div>
+                </div>
+            </div>
+
+            <div class="result-text" id="resultText">DRAW</div>
+
+            <button id="newMatchBtn" class="btn btn-primary btn-large">
+                <span class="btn-icon">↻</span>
+                NEW MATCH
+            </button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button id="closeSettingsBtn" class="btn-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>Teams</h3>
+                    <div class="setting-item">
+                        <label>Home Team Name</label>
+                        <input type="text" id="homeNameInput" value="HOME" maxlength="10">
+                    </div>
+                    <div class="setting-item">
+                        <label>Home Team Color</label>
+                        <div class="color-picker" id="homeColorPicker"></div>
+                    </div>
+                    <div class="setting-item">
+                        <label>Away Team Name</label>
+                        <input type="text" id="awayNameInput" value="AWAY" maxlength="10">
+                    </div>
+                    <div class="setting-item">
+                        <label>Away Team Color</label>
+                        <div class="color-picker" id="awayColorPicker"></div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Match Format</h3>
+                    <div class="setting-item">
+                        <label>Periods</label>
+                        <select id="matchFormatSelect">
+                            <option value="twoHalves">2 Halves (First Half, Second Half)</option>
+                            <option value="threeHalves">3 Halves (First, Middle, Third)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Match Duration</h3>
+                    <div class="setting-item">
+                        <label>Half Length (minutes)</label>
+                        <input type="number" id="halfDurationInput" min="1" max="45" value="45">
+                    </div>
+                    <div class="setting-item">
+                        <label>Break Time (minutes)</label>
+                        <input type="number" id="halfTimeInput" min="1" max="20" value="15">
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Breaks</h3>
+                    <div class="setting-item">
+                        <label>Break Type</label>
+                        <select id="breakTypeSelect">
+                            <option value="none">None</option>
+                            <option value="drinking">Drinking Break (給水タイム)</option>
+                            <option value="cooling">Cooling Break (クーリングタイム)</option>
+                        </select>
+                    </div>
+                    <div class="setting-item" id="drinkingDurationItem" style="display: none;">
+                        <label>Drinking Break Duration</label>
+                        <select id="drinkingDurationSelect">
+                            <option value="1">1 min</option>
+                            <option value="2">2 min</option>
+                            <option value="3">3 min</option>
+                            <option value="4">4 min</option>
+                            <option value="5">5 min</option>
+                            <option value="6">6 min</option>
+                            <option value="7">7 min</option>
+                            <option value="8">8 min</option>
+                            <option value="9">9 min</option>
+                            <option value="10">10 min</option>
+                        </select>
+                    </div>
+                    <div class="setting-item" id="coolingDurationItem" style="display: none;">
+                        <label>Cooling Break Duration</label>
+                        <select id="coolingDurationSelect">
+                            <option value="1">1 min</option>
+                            <option value="2">2 min</option>
+                            <option value="3">3 min</option>
+                            <option value="4">4 min</option>
+                            <option value="5">5 min</option>
+                            <option value="6">6 min</option>
+                            <option value="7">7 min</option>
+                            <option value="8">8 min</option>
+                            <option value="9">9 min</option>
+                            <option value="10">10 min</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <button id="resetMatchBtn" class="btn btn-danger">
+                        <span class="btn-icon">↻</span>
+                        Reset Match
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen Flash Overlay (iOS visual feedback) -->
+    <div id="screenFlash" class="screen-flash"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
