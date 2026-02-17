@@ -1114,37 +1114,551 @@ body {
 }
 
 /* ===== Apple Watch Specific ===== */
+/* Inline stoppage button: hidden by default on larger screens */
+.stoppage-button-inline {
+    display: none !important;
+}
+
 @media (max-width: 200px) {
     body {
         font-size: 12px;
     }
 
+    .screen {
+        overflow-y: auto;
+        padding: 4px 5px;
+        justify-content: flex-start;
+    }
+
+    /* ====================================
+       Pre-Match Screen — 242px
+       pad4 + icon30 + h1-22 + gap12
+       + preview(pad10+teams44+mb4+info14+pad10=82)
+       + gap12 + buttons42 + pad4
+       = 208  余裕あり → フォント・ボタン最大化
+       ==================================== */
+
+    .pre-match-content {
+        gap: 12px;
+    }
+
+    .stopwatch-icon {
+        font-size: 30px;
+        margin-bottom: 2px;
+    }
+
+    .app-logo h1 {
+        font-size: 16px;
+        letter-spacing: 2px;
+        margin-bottom: 0;
+    }
+
+    .subtitle {
+        display: none;
+    }
+
+    .match-preview {
+        padding: 10px 8px;
+        border-radius: 12px;
+    }
+
+    .teams {
+        gap: 12px;
+        margin-bottom: 4px;
+    }
+
+    .team-color {
+        width: 28px;
+        height: 28px;
+    }
+
+    .team span {
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .team {
+        gap: 4px;
+    }
+
+    .vs {
+        font-size: 12px;
+    }
+
+    .match-info {
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    /* START MATCH + ⚙️ 横並び */
+    .pre-match-buttons {
+        flex-direction: row;
+        gap: 8px;
+    }
+
+    .btn {
+        padding: 10px 12px;
+        font-size: 12px;
+        border-radius: 16px;
+        gap: 5px;
+        min-height: 42px;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-large {
+        padding: 10px 12px;
+        font-size: 12px;
+        min-height: 42px;
+        flex: 1;
+    }
+
+    .btn-secondary {
+        flex: 0 0 42px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .pre-match-buttons .btn .btn-icon {
+        font-size: 14px;
+    }
+
+    .settings-label {
+        display: none;
+    }
+
+    /* ====================================
+       Active Match Screen — 242px
+       pad3 + period13 + score32
+       + clock152 + margin2 + buttons36 + pad4
+       = 242
+       ==================================== */
+
+    .match-header {
+        margin-bottom: 0;
+    }
+
+    .period-name {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        margin-bottom: 0;
+        line-height: 1.3;
+    }
+
+    .score-display {
+        gap: 10px;
+    }
+
+    .team-score {
+        min-width: 44px;
+        gap: 0;
+        padding: 2px 4px;
+    }
+
+    .team-abbr {
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .team-score .score {
+        font-size: 22px;
+        line-height: 1;
+    }
+
+    .score-separator {
+        font-size: 16px;
+    }
+
+    /* Clock: 152px — 視認性最大 */
     .timer-container {
-        width: 160px;
-        height: 160px;
+        width: 152px;
+        height: 152px;
+        margin: 0;
     }
 
     .analog-clock {
-        width: 160px;
-        height: 160px;
+        width: 152px;
+        height: 152px;
     }
 
-    .time-display-analog {
-        font-size: 18px;
-        margin-top: 30px;
+    .analog-clock:hover {
+        transform: none;
+    }
+
+    /* 時計中央デジタル: 最大化 */
+    .time-display-pro {
+        font-size: 22px;
+        margin-top: 32px;
+        margin-bottom: 1px;
+        letter-spacing: 1px;
     }
 
     .time-display {
         font-size: 24px;
     }
 
-    .btn-round {
-        width: 50px;
-        height: 50px;
-        font-size: 20px;
+    .additional-time {
+        font-size: 15px;
+        margin-bottom: 1px;
     }
 
+    .stoppage-time-display {
+        font-size: 12px;
+        padding: 2px 6px;
+        margin-bottom: 2px;
+        margin-top: 1px;
+        border-radius: 6px;
+        letter-spacing: 0.5px;
+    }
+
+    .at-prompt {
+        font-size: 11px;
+        padding: 2px;
+        font-weight: 800;
+    }
+
+    .stoppage-prompt {
+        font-size: 9px;
+        padding: 3px 6px;
+        margin-bottom: 1px;
+    }
+
+    /* Block版は非表示、インライン版を使用 */
+    .stoppage-control.stoppage-control-block {
+        display: none !important;
+    }
+
+    .stoppage-button-inline {
+        display: none !important;
+    }
+
+    .stoppage-button-inline[style*="display: flex"] {
+        display: flex !important;
+    }
+
+    /* --- ボタン行: 全36px統一、Play/Pauseだけ横長ピル型 --- */
     .match-controls {
-        gap: 10px;
+        gap: 12px;
+        margin-top: 2px;
+        align-items: center;
+    }
+
+    /* AT: 36px 丸ボタン */
+    .stoppage-button.stoppage-button-inline {
+        padding: 0;
+        font-size: 13px;
+        font-weight: 900;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        max-height: 36px;
+        gap: 0;
+        letter-spacing: 0;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .stoppage-button.stoppage-button-inline .stoppage-btn-icon {
+        display: none;
+    }
+
+    /* Play/Pause: 36px高 × 52px幅のピル型 — 最頻操作で最大ターゲット */
+    .btn-round {
+        width: 52px;
+        height: 36px;
+        min-height: 36px;
+        max-height: 36px;
+        border-radius: 18px;
+        font-size: 16px;
+        padding: 0;
+    }
+
+    /* Next: 36px 丸ボタン */
+    .btn-icon {
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        max-height: 36px;
+        font-size: 15px;
+        padding: 0;
+    }
+
+    .btn-icon span {
+        font-size: 15px;
+    }
+
+    .settings-overlay-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+        top: 4px;
+        right: 4px;
+    }
+
+    /* --- Break Notification --- */
+    .break-notification {
+        bottom: 44px;
+        gap: 8px;
+    }
+
+    .break-notification-text {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .btn-break-start {
+        padding: 10px 20px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        min-height: 36px;
+    }
+
+    /* ====================================
+       Break Screen — 242px
+       pad4 + title22 + gap14
+       + timer(38+14=52) + gap12 + progress5
+       + gap12 + score(12+30=42) + gap12
+       + buttons36 + pad4
+       = 215  余裕あり → フォント最大化
+       ==================================== */
+
+    .break-content {
+        gap: 12px;
+    }
+
+    /* アイコン非表示 — 縦スペース確保 */
+    .break-icon {
+        display: none;
+    }
+
+    .break-title {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .break-timer .time-display {
+        font-size: 38px;
+    }
+
+    .remaining-info {
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+    .progress-bar-container {
+        padding: 0 10px;
+    }
+
+    .progress-bar {
+        height: 5px;
+    }
+
+    .break-score {
+        gap: 20px;
+    }
+
+    .team-score-break {
+        gap: 2px;
+    }
+
+    .team-score-break .team-name {
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .team-score-break .score {
+        font-size: 30px;
+        line-height: 1;
+    }
+
+    .break-controls {
+        gap: 12px;
+    }
+
+    /* Break: Play/Pauseもピル型 */
+    .break-controls .btn.btn-round {
+        width: 52px;
+        height: 36px;
+        min-height: 36px;
+        max-height: 36px;
+        border-radius: 18px;
+    }
+
+    .break-controls .btn.btn-icon {
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        max-height: 36px;
+    }
+
+    /* ====================================
+       Full Time Screen — 242px
+       pad4 + title24 + gap14
+       + score(28col+3+16name+3+38score=88, margin6+6)
+       + gap14 + result22 + gap14
+       + button32 + pad4
+       = 242
+       ==================================== */
+
+    .fulltime-content {
+        gap: 14px;
+    }
+
+    /* アイコン非表示 — 縦スペース確保 */
+    .fulltime-icon {
+        display: none;
+    }
+
+    .fulltime-title {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 3px;
+    }
+
+    .final-score {
+        gap: 18px;
+        margin: 6px 0;
+    }
+
+    .team-color-final {
+        width: 28px;
+        height: 28px;
+    }
+
+    .team-name-final {
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .score-final {
+        font-size: 38px;
+        line-height: 1;
+    }
+
+    .result-text {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .team-final {
+        gap: 3px;
+    }
+
+    /* NEW MATCH: 薄型ボタン */
+    .fulltime-content .btn-large {
+        min-height: 32px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    /* --- Settings Modal (scrollable) --- */
+    .modal {
+        padding: 4px;
+    }
+
+    .modal-content {
+        border-radius: 12px;
+        max-height: 95vh;
+    }
+
+    .modal-header {
+        padding: 10px;
+    }
+
+    .modal-header h2 {
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .btn-close {
+        width: 34px;
+        height: 34px;
+        font-size: 18px;
+    }
+
+    .modal-body {
+        padding: 8px;
+        overflow-y: auto;
+    }
+
+    .settings-section {
+        margin-bottom: 14px;
+    }
+
+    .settings-section h3 {
+        font-size: 11px;
+        margin-bottom: 6px;
+    }
+
+    .setting-item {
+        margin-bottom: 12px;
+    }
+
+    .setting-item label {
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .setting-item input[type="text"],
+    .setting-item input[type="number"],
+    .setting-item select {
+        padding: 8px 10px;
+        font-size: 12px;
+        border-radius: 8px;
+        min-height: 36px;
+    }
+
+    .color-picker {
+        gap: 6px;
+    }
+
+    .color-option {
+        min-width: 28px;
+        min-height: 28px;
+    }
+
+    .checkbox-label {
+        gap: 8px;
+        font-size: 11px;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        width: 22px;
+        height: 22px;
+    }
+
+    /* --- Drinking Break Overlay --- */
+    .drinking-break-content {
+        padding: 14px 18px;
+        gap: 8px;
+        border-radius: 16px;
+    }
+
+    .drinking-break-icon {
+        font-size: 26px;
+    }
+
+    .drinking-break-title {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .drinking-break-timer {
+        font-size: 30px;
+        letter-spacing: 2px;
+    }
+
+    .drinking-break-progress {
+        width: 140px;
+        height: 5px;
     }
 }

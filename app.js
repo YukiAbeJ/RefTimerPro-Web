@@ -850,6 +850,7 @@ const UI = {
         this.elements.stoppageControl = document.getElementById('stoppageControl');
         this.elements.stoppageButton = document.getElementById('stoppageButton');
         this.elements.stoppageBtnText = document.getElementById('stoppageBtnText');
+        this.elements.stoppageButtonInline = document.getElementById('stoppageButtonInline');
 
         // Break Screen
         this.elements.breakIcon = document.getElementById('breakIcon');
@@ -941,6 +942,14 @@ const UI = {
         // Stoppage button
         if (this.elements.stoppageButton) {
             this.elements.stoppageButton.addEventListener('click', (e) => {
+                e.stopPropagation();
+                manager.toggleStoppageTimer();
+            });
+        }
+
+        // Inline stoppage button (Apple Watch)
+        if (this.elements.stoppageButtonInline) {
+            this.elements.stoppageButtonInline.addEventListener('click', (e) => {
                 e.stopPropagation();
                 manager.toggleStoppageTimer();
             });
@@ -1211,6 +1220,9 @@ const UI = {
 
             // Show stoppage control button
             this.elements.stoppageControl.style.display = 'block';
+            if (this.elements.stoppageButtonInline) {
+                this.elements.stoppageButtonInline.style.display = 'flex';
+            }
 
             // Update analog clock class
             const analogClock = document.querySelector('.analog-clock');
@@ -1221,6 +1233,9 @@ const UI = {
                 this.elements.stoppageTimeValue.textContent = this.formatTime(currentStoppageTime);
                 this.elements.stoppageButton.className = 'stoppage-button active';
                 this.elements.stoppageBtnText.textContent = 'STOP TRACKING';
+                if (this.elements.stoppageButtonInline) {
+                    this.elements.stoppageButtonInline.className = 'stoppage-button stoppage-button-inline active';
+                }
                 if (analogClock) analogClock.classList.add('stoppage-active');
             } else if (currentStoppageTime > 0) {
                 // Has accumulated stoppage time
@@ -1229,17 +1244,26 @@ const UI = {
                 this.elements.stoppageTimeValue.textContent = this.formatTime(currentStoppageTime);
                 this.elements.stoppageButton.className = 'stoppage-button';
                 this.elements.stoppageBtnText.textContent = 'TRACK STOPPAGE';
+                if (this.elements.stoppageButtonInline) {
+                    this.elements.stoppageButtonInline.className = 'stoppage-button stoppage-button-inline';
+                }
                 if (analogClock) analogClock.classList.remove('stoppage-active');
             } else {
                 // No stoppage time yet
                 this.elements.stoppageTimeDisplay.style.display = 'none';
                 this.elements.stoppageButton.className = 'stoppage-button';
                 this.elements.stoppageBtnText.textContent = 'TRACK STOPPAGE';
+                if (this.elements.stoppageButtonInline) {
+                    this.elements.stoppageButtonInline.className = 'stoppage-button stoppage-button-inline';
+                }
                 if (analogClock) analogClock.classList.remove('stoppage-active');
             }
         } else {
             this.elements.stoppageTimeDisplay.style.display = 'none';
             this.elements.stoppageControl.style.display = 'none';
+            if (this.elements.stoppageButtonInline) {
+                this.elements.stoppageButtonInline.style.display = 'none';
+            }
             const analogClock = document.querySelector('.analog-clock');
             if (analogClock) analogClock.classList.remove('stoppage-active');
         }

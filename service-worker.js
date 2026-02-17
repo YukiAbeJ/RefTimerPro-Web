@@ -1,5 +1,5 @@
 // Service Worker for PWA Offline Support
-const CACHE_NAME = 'ref-timer-pro-v12';
+const CACHE_NAME = 'ref-timer-pro-v23';
 const urlsToCache = [
     '/',
     '/index.html',

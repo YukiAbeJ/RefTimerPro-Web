@@ -50,7 +50,7 @@
                 </button>
                 <button id="settingsBtn" class="btn btn-secondary">
                     <span class="btn-icon">⚙️</span>
-                    Settings
+                    <span class="settings-label">Settings</span>
                 </button>
             </div>
         </div>
@@ -170,8 +170,8 @@
             </div>
         </div>
 
-        <!-- Stoppage Time Control Button -->
-        <div class="stoppage-control" id="stoppageControl" style="display: none;">
+        <!-- Stoppage Time Control Button (shown above controls on larger screens) -->
+        <div class="stoppage-control stoppage-control-block" id="stoppageControl" style="display: none;">
             <button id="stoppageButton" class="stoppage-button">
                 <span class="stoppage-btn-icon">⏱️</span>
                 <span class="stoppage-btn-text" id="stoppageBtnText">TRACK STOPPAGE</span>
@@ -179,6 +179,10 @@
         </div>
 
         <div class="match-controls">
+            <!-- Inline stoppage button for Apple Watch (hidden on larger screens) -->
+            <button id="stoppageButtonInline" class="stoppage-button stoppage-button-inline" style="display: none;">
+                <span class="stoppage-btn-text">AT</span>
+            </button>
             <button id="stopATBtn" class="btn btn-icon" style="display: none;">
                 <span>⏹️</span>
             </button>
